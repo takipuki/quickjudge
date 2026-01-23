@@ -17,11 +17,22 @@ export function load({ locals }) {
     ORDER BY p.created_at DESC
   `).all();
 
-  return { problems };
+  // Get test cases for each problem
+  const problemTestCases = {};
+  for (const problem of problems) {
+    const testCases = db.prepare('SELECT input, output, is_sample FROM test_cases WHERE problem_id = ?').all(problem.id);
+    problemTestCases[problem.id] = testCases.map(tc => ({
+      input: tc.input,
+      output: tc.output,
+      isSample: tc.is_sample === 1
+    }));
+  }
+
+  return { problems, problemTestCases };
 }
 
 export const actions = {
-  default: async ({ request, locals }) => {
+  create: async ({ request, locals }) => {
     if (!locals.user || !locals.user.is_admin) {
       throw redirect(303, '/dashboard');
     }
@@ -39,7 +50,6 @@ export const actions = {
 
     const problemId = result.lastInsertRowid;
 
-    // Insert test cases
     const insertStmt = db.prepare(
       'INSERT INTO test_cases (problem_id, input, output, is_sample) VALUES (?, ?, ?, ?)'
     );
@@ -55,6 +65,66 @@ export const actions = {
     }
 
     return { success: true };
+  },
+
+  update: async ({ request, locals }) => {
+    if (!locals.user || !locals.user.is_admin) {
+      throw redirect(303, '/dashboard');
+    }
+
+    const data = await request.formData();
+    const problem_id = data.get('problem_id');
+    const title = data.get('title');
+    const statement = data.get('statement');
+    const time_limit = data.get('time_limit');
+    const memory_limit = data.get('memory_limit');
+    const testCount = parseInt(data.get('test_count'));
+
+    db.prepare(
+      'UPDATE problems SET title = ?, statement = ?, time_limit = ?, memory_limit = ? WHERE id = ?'
+    ).run(title, statement, time_limit, memory_limit, problem_id);
+
+    // Delete existing test cases
+    db.prepare('DELETE FROM test_cases WHERE problem_id = ?').run(problem_id);
+
+    // Insert new test cases
+    const insertStmt = db.prepare(
+      'INSERT INTO test_cases (problem_id, input, output, is_sample) VALUES (?, ?, ?, ?)'
+    );
+
+    for (let i = 0; i < testCount; i++) {
+      const input = data.get(`test_input_${i}`);
+      const output = data.get(`test_output_${i}`);
+      const isSample = data.get(`test_sample_${i}`) === 'on' ? 1 : 0;
+
+      if (input && output) {
+        insertStmt.run(problem_id, input, output, isSample);
+      }
+    }
+
+    return { success: true };
+  },
+
+  delete: async ({ request, locals }) => {
+    if (!locals.user || !locals.user.is_admin) {
+      throw redirect(303, '/dashboard');
+    }
+
+    const data = await request.formData();
+    const problem_id = data.get('problem_id');
+
+    // Delete test cases first
+    db.prepare('DELETE FROM test_cases WHERE problem_id = ?').run(problem_id);
+
+    // Delete contest associations
+    db.prepare('DELETE FROM contest_problems WHERE problem_id = ?').run(problem_id);
+
+    // Delete submissions (optional - or you might want to keep them)
+    db.prepare('DELETE FROM submissions WHERE problem_id = ?').run(problem_id);
+
+    // Delete the problem
+    db.prepare('DELETE FROM problems WHERE id = ?').run(problem_id);
+
+    return { success: true };
   }
 };
-

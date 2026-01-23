@@ -52,6 +52,7 @@ db.exec(`
     user_id INTEGER NOT NULL,
     problem_id INTEGER NOT NULL,
     code TEXT NOT NULL,
+    lang TEXT NOT NULL,
     status TEXT DEFAULT 'pending',
     submitted_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id),

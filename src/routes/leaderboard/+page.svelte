@@ -4,7 +4,7 @@
 
 <div class="p-8">
   <h1 class="text-3xl font-bold mb-6">Leaderboard</h1>
-  
+
   <div class="bg-white rounded-lg shadow overflow-hidden">
     <table class="w-full">
       <thead class="bg-gray-50 border-b">

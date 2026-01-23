@@ -20,6 +20,7 @@
   "dependencies": {
     "bcrypt": "^5.1.1",
     "better-sqlite3": "^12.6.0",
+    "katex": "^0.16.27",
     "lucide-svelte": "^0.294.0"
   },
   "type": "module"

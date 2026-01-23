@@ -26,7 +26,7 @@
       </div>
 
       <div class="prose max-w-none mb-6">
-        <div class="whitespace-pre-wrap">{data.problem.statement}</div>
+        <div class="whitespace-pre-wrap">{@html data.problem.statement}</div>
       </div>
 
       {#if data.sampleCases.length > 0}
@@ -72,8 +72,8 @@
         <div class="space-y-4">
           <div>
             <label for="file" class="block text-sm font-medium mb-1">Upload Code File</label>
-            <input type="file" id="file" name="file" bind:files={file} required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary" />
-            <p class="text-xs text-muted-foreground mt-1">Accepted formats: .cpp, .c, .py, .java</p>
+            <input type="file" id="file" name="file" accept=".c,.cpp" bind:files={file} required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary" />
+            <p class="text-xs text-muted-foreground mt-1">Accepted formats: .c, .cpp</p>
           </div>
 
           <button type="submit" class="bg-primary text-white px-6 py-2 rounded-md hover:bg-primary/90 transition-colors font-medium">

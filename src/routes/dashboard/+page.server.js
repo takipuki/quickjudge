@@ -6,7 +6,8 @@ export function load({ locals }) {
     throw redirect(303, '/login');
   }
 
-  const now = new Date().toISOString();
+  const now = new Date().toLocaleString('sv').replace(' ', 'T');
+  console.log(now);
 
   const activeContest = db.prepare('SELECT * FROM contests WHERE start_time <= ? AND end_time >= ?').get(now, now);
   const upcomingContest = db.prepare('SELECT * FROM contests WHERE start_time > ? ORDER BY start_time LIMIT 1').get(now);
