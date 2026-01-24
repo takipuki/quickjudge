@@ -19,12 +19,18 @@ const get_cases = db.prepare(`
   SELECT * FROM test_cases
   WHERE problem_id = ?
 `);
+const get_time_limit = db.prepare(`
+  SELECT time_limit FROM problems
+  WHERE id = ?
+`);
 
 while (true) {
 	const subs = get_queue.all();
 
 SUB:
   for (const s of subs) {
+    const { time_limit } = get_time_limit.get(s.problem_id);
+
     let p = null;
     if (s.lang === 'cpp') {
       writeFileSync('tmp.cpp', s.code);
@@ -43,9 +49,9 @@ SUB:
 
     const cases = get_cases.all(s.problem_id);
     for (const c of cases) {
-      p = spawnSync('./main.exe', [], { input: c.input });
+      p = spawnSync('./main.exe', { input: c.input, timeout: time_limit });
       if (p.status != 0) {
-        set_status.run('runtime_error', s.id);
+        set_status.run((p.status == null ? 'time_limit' : 'runtime_error'), s.id);
         continue SUB;
       }
 
